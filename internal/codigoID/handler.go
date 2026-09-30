@@ -2,6 +2,8 @@ package codigoID
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -35,7 +37,7 @@ func (h *handler) Registrar(c *gin.Context) {
 	if err := c.ShouldBindJSON(&solicitudRegistro); err != nil {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
-			"detalle": err,
+			"detalle": err.Error(),
 		})
 		return
 	}
@@ -44,7 +46,7 @@ func (h *handler) Registrar(c *gin.Context) {
 	if err != nil {
 		c.JSON(400, gin.H{
 			"error":   "fecha pedido inválida, formato esperado DD/MM/YYYY",
-			"detalle": err,
+			"detalle": err.Error(),
 		})
 		return
 	}
@@ -63,9 +65,15 @@ func (h *handler) Registrar(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Código ID registrado exitosamente",
-	})
+	// obtengo el path actual de la request
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, solicitudRegistro.Codigo)
+
+	// Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *handler) Listar(c *gin.Context) {
@@ -177,7 +185,13 @@ func (h *handler) Actualizar(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Estado actualizado exitosamente",
-	})
+	// obtengo el path actual de la request
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, actualizacion.Codigo)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusNoContent)
 }

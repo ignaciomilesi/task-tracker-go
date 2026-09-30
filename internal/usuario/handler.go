@@ -2,6 +2,8 @@ package usuario
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -9,7 +11,7 @@ import (
 )
 
 type serviceInterface interface {
-	Crear(context.Context, *nuevoUsuarioRequest) error
+	Crear(context.Context, *nuevoUsuarioRequest) (int, error)
 	ObtenerIDPorNombre(context.Context, string) (int, error)
 	Buscar(context.Context, string) ([]usuario, error)
 	Listar(context.Context, int, int) ([]usuario, error)
@@ -43,7 +45,7 @@ func (h *handler) Registrar(c *gin.Context) {
 		Colaborador: solicitudRegistro.Colaborador,
 	}
 
-	err := h.service.Crear(c.Request.Context(), nuevoUsuario)
+	id, err := h.service.Crear(c.Request.Context(), nuevoUsuario)
 	if err != nil {
 		c.JSON(StatusCode(err), gin.H{
 			"error": err.Error(),
@@ -51,7 +53,14 @@ func (h *handler) Registrar(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, id)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *handler) Listar(c *gin.Context) {

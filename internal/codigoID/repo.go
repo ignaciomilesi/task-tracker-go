@@ -10,7 +10,7 @@ import (
 
 // Interfaz para la capa de almacenamiento
 type storageInterface interface {
-	Cargar(ctx context.Context, strct any, query string) error
+	Cargar(ctx context.Context, strct any, query string) (int, error)
 	ModificarRegistro(ctx context.Context, query string, arg ...interface{}) error
 	ObtenerDetalle(ctx context.Context, strct any, query string, arg ...interface{}) error
 	ObtenerLista(ctx context.Context, strct any, query string, arg ...interface{}) error
@@ -51,7 +51,8 @@ func (r *repo) Cargar(ctx context.Context, nuevoCodigoID *CodigoID) error {
 	query := `INSERT INTO codigo_ID (codigo, descripcion, estado, fecha_pedido, fecha_actualizacion)
 		 VALUES (:codigo, :descripcion, :estado, :fecha_pedido, :fecha_actualizacion)`
 
-	if err := r.db.Cargar(ctx, &nuevoCodigo, query); err != nil {
+	_, err := r.db.Cargar(ctx, &nuevoCodigo, query)
+	if err != nil {
 		return err
 	}
 	return nil

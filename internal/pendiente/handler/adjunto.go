@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -54,7 +56,13 @@ func (h *HandlerAdjunto) RegistrarAdjunto(c *gin.Context) {
 		return
 	}
 
-	c.Status(200)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, solicitudRegistro.PendienteID)
+
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *HandlerAdjunto) ListarAdjunto(c *gin.Context) {

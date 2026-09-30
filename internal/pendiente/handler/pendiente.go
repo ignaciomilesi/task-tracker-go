@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -13,7 +15,7 @@ import (
 )
 
 type servicePendienteInterface interface {
-	Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) error
+	Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) (int, error)
 	ObtenerDetalle(ctx context.Context, id int) (*dto.PendienteDetalleCompleto, error)
 	Actualizar(ctx context.Context, solicitud *dto.ActualizacionPendienteRequest) error
 
@@ -68,14 +70,22 @@ func (h *HandlerPendiente) Registrar(c *gin.Context) {
 		MailPath:      req.MailPath,
 	}
 
-	if err := h.service.Crear(c.Request.Context(), &nuevoPendiente); err != nil {
+	id, err := h.service.Crear(c.Request.Context(), &nuevoPendiente)
+	if err != nil {
 		c.JSON(model.StatusCode(err), gin.H{
 			"error": err.Error(),
 		})
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, id)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 
 }
 
@@ -158,7 +168,13 @@ func (h *HandlerPendiente) Actualizar(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, actualizacion.ID)
+
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) ObtenerDetalle(c *gin.Context) {
@@ -287,7 +303,7 @@ func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
@@ -317,7 +333,7 @@ func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
@@ -347,5 +363,5 @@ func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }

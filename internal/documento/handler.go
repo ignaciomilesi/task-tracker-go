@@ -2,6 +2,8 @@ package documento
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -60,9 +62,14 @@ func (h *handler) Registrar(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Código ID registrado exitosamente",
-	})
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, solicitudRegistro.Codigo)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *handler) ListarPorTipo(c *gin.Context) {
@@ -172,9 +179,14 @@ func (h *handler) ActualizarPath(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Path actualizado exitosamente",
-	})
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, actualizacion.Codigo)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusNoContent)
 }
 
 func (h *handler) PendientesRelacionados(c *gin.Context) {
