@@ -12,7 +12,6 @@ import (
 
 type serviceInterface interface {
 	Crear(context.Context, *nuevoUsuarioRequest) (int, error)
-	ObtenerIDPorNombre(context.Context, string) (int, error)
 	Buscar(context.Context, string) ([]usuario, error)
 	Listar(context.Context, int, int) ([]usuario, error)
 }
@@ -86,31 +85,6 @@ func (h *handler) Listar(c *gin.Context) {
 
 	c.JSON(200, gin.H{
 		"lista": lista,
-	})
-}
-
-func (h *handler) ConsultarIDporNombre(c *gin.Context) {
-
-	var nombreParaConsultar string
-
-	if err := c.ShouldBindJSON(&nombreParaConsultar); err != nil {
-		c.JSON(400, gin.H{
-			"error":   "Campos requeridos no válidos",
-			"detalle": err,
-		})
-		return
-	}
-
-	id, err := h.service.ObtenerIDPorNombre(c.Request.Context(), nombreParaConsultar)
-	if err != nil {
-		c.JSON(StatusCode(err), gin.H{
-			"error": err.Error(),
-		})
-		return
-	}
-
-	c.JSON(200, gin.H{
-		"id": id,
 	})
 }
 

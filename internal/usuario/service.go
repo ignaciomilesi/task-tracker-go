@@ -8,7 +8,6 @@ import (
 
 type repoInterface interface {
 	Crear(context.Context, *usuario) (int, error)
-	ObtenerIDPorNombre(context.Context, string) (int, error)
 	Buscar(context.Context, string) ([]usuario, error)
 	Listar(context.Context, int, int) ([]usuario, error)
 }
@@ -39,13 +38,6 @@ func (s *service) Crear(ctx context.Context, nuevoSolicitudUsuario *nuevoUsuario
 	usuario := NewUsuario(nuevoSolicitudUsuario.Nombre, nuevoSolicitudUsuario.Colaborador)
 
 	return s.repo.Crear(ctx, usuario)
-}
-
-func (s *service) ObtenerIDPorNombre(ctx context.Context, nombre string) (int, error) {
-	if strings.TrimSpace(nombre) == "" {
-		return 0, fmt.Errorf("service: %w, nombre vacío", errParametrosNoValidos)
-	}
-	return s.repo.ObtenerIDPorNombre(ctx, nombre)
 }
 
 func (s *service) Buscar(ctx context.Context, parametro string) ([]usuario, error) {

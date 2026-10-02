@@ -278,7 +278,7 @@ func (h *HandlerPendiente) Listar(c *gin.Context) {
 
 func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -288,7 +288,7 @@ func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 		return
 	}
 
-	codigoID := c.Query("codigo_id")
+	codigoID := c.Query("codigo")
 	if codigoID == "" {
 		c.JSON(400, gin.H{
 			"error": "codigo_id es requerido",
@@ -308,7 +308,7 @@ func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 
 func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -318,7 +318,7 @@ func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 		return
 	}
 
-	codigoSAP := c.Query("codigo_sap")
+	codigoSAP := c.Query("codigo")
 	if codigoSAP == "" {
 		c.JSON(400, gin.H{
 			"error": "codigo_sap es requerido",
@@ -338,7 +338,7 @@ func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 
 func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -348,7 +348,7 @@ func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 		return
 	}
 
-	documentoID := c.Query("documento_id")
+	documentoID := c.Query("codigo")
 	if documentoID == "" {
 		c.JSON(400, gin.H{
 			"error": "documento_id es requerido",

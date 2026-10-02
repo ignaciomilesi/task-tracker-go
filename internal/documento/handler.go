@@ -72,11 +72,11 @@ func (h *handler) Registrar(c *gin.Context) {
 	c.Status(http.StatusCreated)
 }
 
-func (h *handler) ListarPorTipo(c *gin.Context) {
+func (h *handler) FiltrarPorTipo(c *gin.Context) {
 	// obtengo el campo completada de la query
-	tipo := c.Query("tipo")
+	tipo := c.Query("parametro")
 	if strings.TrimSpace(tipo) == "" {
-		c.JSON(422, gin.H{
+		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
 			"detalle": "parametro 'tipo' no puede ser vacío",
 		})
@@ -99,7 +99,7 @@ func (h *handler) ListarPorTipo(c *gin.Context) {
 func (h *handler) ObtenerDetalle(c *gin.Context) {
 
 	// obtengo el campo de la query
-	query := c.Query("codigo")
+	query := c.Param("codigo")
 	if strings.TrimSpace(query) == "" {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
@@ -124,7 +124,7 @@ func (h *handler) ObtenerDetalle(c *gin.Context) {
 func (h *handler) FiltrarPorTitulo(c *gin.Context) {
 
 	// obtengo el campo de la query
-	query := c.Query("titulo")
+	query := c.Query("parametro")
 	if strings.TrimSpace(query) == "" {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",

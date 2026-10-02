@@ -105,7 +105,7 @@ func (h *handler) Listar(c *gin.Context) {
 func (h *handler) ObtenerDetalle(c *gin.Context) {
 
 	// obtengo el campo de la query
-	query := c.Query("codigoID")
+	query := c.Param("codigoID")
 	if strings.TrimSpace(query) == "" {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
