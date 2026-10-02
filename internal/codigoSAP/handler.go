@@ -2,6 +2,8 @@ package codigoSAP
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -53,9 +55,15 @@ func (h *handler) Registrar(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Código SAP registrado exitosamente",
-	})
+	// obtengo el path actual de la request
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, solicitudRegistro.Codigo)
+
+	// Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *handler) Listar(c *gin.Context) {
@@ -87,7 +95,7 @@ func (h *handler) Listar(c *gin.Context) {
 func (h *handler) ObtenerDetalle(c *gin.Context) {
 
 	// obtengo el campo de la query
-	query := c.Query("codigoSAP")
+	query := c.Param("codigo_sap")
 	if strings.TrimSpace(query) == "" {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
@@ -157,9 +165,14 @@ func (h *handler) Actualizar(c *gin.Context) {
 		return
 	}
 
-	c.JSON(200, gin.H{
-		"mensaje": "Descripcion actualizado exitosamente",
-	})
+	// obtengo el path actual de la request
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%s", pathActual, actualizacion.Codigo)
+
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusNoContent)
 }
 
 func (h *handler) PendientesRelacionados(c *gin.Context) {

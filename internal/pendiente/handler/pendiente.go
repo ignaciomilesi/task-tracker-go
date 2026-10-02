@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -13,7 +15,7 @@ import (
 )
 
 type servicePendienteInterface interface {
-	Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) error
+	Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) (int, error)
 	ObtenerDetalle(ctx context.Context, id int) (*dto.PendienteDetalleCompleto, error)
 	Actualizar(ctx context.Context, solicitud *dto.ActualizacionPendienteRequest) error
 
@@ -68,14 +70,22 @@ func (h *HandlerPendiente) Registrar(c *gin.Context) {
 		MailPath:      req.MailPath,
 	}
 
-	if err := h.service.Crear(c.Request.Context(), &nuevoPendiente); err != nil {
+	id, err := h.service.Crear(c.Request.Context(), &nuevoPendiente)
+	if err != nil {
 		c.JSON(model.StatusCode(err), gin.H{
 			"error": err.Error(),
 		})
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, id)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 
 }
 
@@ -158,7 +168,13 @@ func (h *HandlerPendiente) Actualizar(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, actualizacion.ID)
+
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) ObtenerDetalle(c *gin.Context) {
@@ -262,7 +278,7 @@ func (h *HandlerPendiente) Listar(c *gin.Context) {
 
 func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -272,7 +288,7 @@ func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 		return
 	}
 
-	codigoID := c.Query("codigo_id")
+	codigoID := c.Query("codigo")
 	if codigoID == "" {
 		c.JSON(400, gin.H{
 			"error": "codigo_id es requerido",
@@ -287,12 +303,12 @@ func (h *HandlerPendiente) VincularCodigoID(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -302,7 +318,7 @@ func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 		return
 	}
 
-	codigoSAP := c.Query("codigo_sap")
+	codigoSAP := c.Query("codigo")
 	if codigoSAP == "" {
 		c.JSON(400, gin.H{
 			"error": "codigo_sap es requerido",
@@ -317,12 +333,12 @@ func (h *HandlerPendiente) VincularCodigoSAP(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }
 
 func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 
-	query := c.Query("pendiente_id")
+	query := c.Param("id")
 	id, err := strconv.Atoi(query)
 	if err != nil {
 		c.JSON(400, gin.H{
@@ -332,7 +348,7 @@ func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 		return
 	}
 
-	documentoID := c.Query("documento_id")
+	documentoID := c.Query("codigo")
 	if documentoID == "" {
 		c.JSON(400, gin.H{
 			"error": "documento_id es requerido",
@@ -347,5 +363,5 @@ func (h *HandlerPendiente) VincularDocumento(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	c.Status(http.StatusNoContent)
 }

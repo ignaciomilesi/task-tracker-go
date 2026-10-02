@@ -34,23 +34,23 @@ func NewServicePendiente(repo repoPendienteInterface, repoAvan repoAvanceInterfa
 }
 
 // creo y registra el avance
-func (s *ServicePendiente) Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) error {
+func (s *ServicePendiente) Crear(ctx context.Context, nuevaSolicitudPendiente *dto.PendienteRequest) (int, error) {
 
 	if nuevaSolicitudPendiente == nil {
-		return fmt.Errorf("service: %w", model.ErrModelDeCargaNil)
+		return -1, fmt.Errorf("service: %w", model.ErrModelDeCargaNil)
 	}
 
 	if strings.TrimSpace(nuevaSolicitudPendiente.Titulo) == "" {
-		return fmt.Errorf("service: %w, parametro: titulo", model.ErrParametrosNoValidos)
+		return -1, fmt.Errorf("service: %w, parametro: titulo", model.ErrParametrosNoValidos)
 	}
 	if strings.TrimSpace(nuevaSolicitudPendiente.Descripcion) == "" {
-		return fmt.Errorf("service: %w, parametro: descripcion", model.ErrParametrosNoValidos)
+		return -1, fmt.Errorf("service: %w, parametro: descripcion", model.ErrParametrosNoValidos)
 	}
 	if nuevaSolicitudPendiente.SolicitanteID <= 0 {
-		return fmt.Errorf("service: %w, parametro: solicitante_id", model.ErrParametrosNoValidos)
+		return -1, fmt.Errorf("service: %w, parametro: solicitante_id", model.ErrParametrosNoValidos)
 	}
 	if nuevaSolicitudPendiente.FechaPedido.After(time.Now()) {
-		return fmt.Errorf("service: %w, parametro: fecha_pedido", model.ErrParametrosNoValidos)
+		return -1, fmt.Errorf("service: %w, parametro: fecha_pedido", model.ErrParametrosNoValidos)
 	}
 	if nuevaSolicitudPendiente.MailPath != nil && strings.TrimSpace(*nuevaSolicitudPendiente.MailPath) == "" {
 		nuevaSolicitudPendiente.MailPath = nil
@@ -65,7 +65,7 @@ func (s *ServicePendiente) Crear(ctx context.Context, nuevaSolicitudPendiente *d
 	// creo el pendiente
 	id, err := s.repoPend.Crear(ctx, &nuevopendiente)
 	if err != nil {
-		return fmt.Errorf("service: %w", err)
+		return -1, fmt.Errorf("service: %w", err)
 	}
 
 	// registro el avance, el fallo no es crítico
@@ -82,7 +82,7 @@ func (s *ServicePendiente) Crear(ctx context.Context, nuevaSolicitudPendiente *d
 		}
 	}()
 
-	return nil
+	return id, nil
 }
 
 func (s *ServicePendiente) Actualizar(ctx context.Context, solicitud *dto.ActualizacionPendienteRequest) error {

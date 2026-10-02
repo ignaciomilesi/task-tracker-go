@@ -2,6 +2,8 @@ package usuario
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -9,8 +11,7 @@ import (
 )
 
 type serviceInterface interface {
-	Crear(context.Context, *nuevoUsuarioRequest) error
-	ObtenerIDPorNombre(context.Context, string) (int, error)
+	Crear(context.Context, *nuevoUsuarioRequest) (int, error)
 	Buscar(context.Context, string) ([]usuario, error)
 	Listar(context.Context, int, int) ([]usuario, error)
 }
@@ -43,7 +44,7 @@ func (h *handler) Registrar(c *gin.Context) {
 		Colaborador: solicitudRegistro.Colaborador,
 	}
 
-	err := h.service.Crear(c.Request.Context(), nuevoUsuario)
+	id, err := h.service.Crear(c.Request.Context(), nuevoUsuario)
 	if err != nil {
 		c.JSON(StatusCode(err), gin.H{
 			"error": err.Error(),
@@ -51,7 +52,14 @@ func (h *handler) Registrar(c *gin.Context) {
 		return
 	}
 
-	c.Status(204)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, id)
+
+	// 3. Inyectar la cabecera
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *handler) Listar(c *gin.Context) {
@@ -77,31 +85,6 @@ func (h *handler) Listar(c *gin.Context) {
 
 	c.JSON(200, gin.H{
 		"lista": lista,
-	})
-}
-
-func (h *handler) ConsultarIDporNombre(c *gin.Context) {
-
-	var nombreParaConsultar string
-
-	if err := c.ShouldBindJSON(&nombreParaConsultar); err != nil {
-		c.JSON(400, gin.H{
-			"error":   "Campos requeridos no válidos",
-			"detalle": err,
-		})
-		return
-	}
-
-	id, err := h.service.ObtenerIDPorNombre(c.Request.Context(), nombreParaConsultar)
-	if err != nil {
-		c.JSON(StatusCode(err), gin.H{
-			"error": err.Error(),
-		})
-		return
-	}
-
-	c.JSON(200, gin.H{
-		"id": id,
 	})
 }
 

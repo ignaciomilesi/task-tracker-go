@@ -6,7 +6,7 @@ import (
 )
 
 type storageInterface interface {
-	Cargar(ctx context.Context, strct any, query string) error
+	Cargar(ctx context.Context, strct any, query string) (int, error)
 	ModificarRegistro(ctx context.Context, query string, arg ...interface{}) error
 	ObtenerDetalle(ctx context.Context, strct any, query string, arg ...interface{}) error
 	ObtenerLista(ctx context.Context, strct any, query string, arg ...interface{}) error
@@ -47,7 +47,7 @@ func (r *repo) Cargar(ctx context.Context, doc *Documento) error {
 	query := `INSERT INTO documento (codigo, emision, titulo, tipo, ubicacion_path, backup_path)
 		 VALUES (:codigo, :emision, :titulo, :tipo, :ubicacion_path, :backup_path)`
 
-	if err := r.db.Cargar(ctx, &nuevoDocumento, query); err != nil {
+	if _, err := r.db.Cargar(ctx, &nuevoDocumento, query); err != nil {
 		return err
 	}
 	return nil

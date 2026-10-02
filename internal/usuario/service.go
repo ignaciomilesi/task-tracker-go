@@ -7,8 +7,7 @@ import (
 )
 
 type repoInterface interface {
-	Crear(context.Context, *usuario) error
-	ObtenerIDPorNombre(context.Context, string) (int, error)
+	Crear(context.Context, *usuario) (int, error)
 	Buscar(context.Context, string) ([]usuario, error)
 	Listar(context.Context, int, int) ([]usuario, error)
 }
@@ -27,25 +26,18 @@ type nuevoUsuarioRequest struct {
 	Colaborador bool
 }
 
-func (s *service) Crear(ctx context.Context, nuevoSolicitudUsuario *nuevoUsuarioRequest) error {
+func (s *service) Crear(ctx context.Context, nuevoSolicitudUsuario *nuevoUsuarioRequest) (int, error) {
 	if nuevoSolicitudUsuario == nil {
-		return fmt.Errorf("service: %w", errModelDeCargaNil)
+		return 0, fmt.Errorf("service: %w", errModelDeCargaNil)
 	}
 
 	if strings.TrimSpace(nuevoSolicitudUsuario.Nombre) == "" {
-		return fmt.Errorf("service: %w, parametro: nombre", errParametrosNoValidos)
+		return 0, fmt.Errorf("service: %w, parametro: nombre", errParametrosNoValidos)
 	}
 
 	usuario := NewUsuario(nuevoSolicitudUsuario.Nombre, nuevoSolicitudUsuario.Colaborador)
 
 	return s.repo.Crear(ctx, usuario)
-}
-
-func (s *service) ObtenerIDPorNombre(ctx context.Context, nombre string) (int, error) {
-	if strings.TrimSpace(nombre) == "" {
-		return 0, fmt.Errorf("service: %w, nombre vacío", errParametrosNoValidos)
-	}
-	return s.repo.ObtenerIDPorNombre(ctx, nombre)
 }
 
 func (s *service) Buscar(ctx context.Context, parametro string) ([]usuario, error) {

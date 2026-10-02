@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 	"strconv"
 	"time"
 
@@ -65,7 +67,13 @@ func (h *HandlerAvance) RegistrarAvance(c *gin.Context) {
 		return
 	}
 
-	c.Status(200)
+	pathActual := c.Request.URL.Path
+
+	urlRecurso := fmt.Sprintf("%s/%d", pathActual, solicitudRegistro.PendienteID)
+
+	c.Header("Location", urlRecurso)
+
+	c.Status(http.StatusCreated)
 }
 
 func (h *HandlerAvance) ListarAvance(c *gin.Context) {

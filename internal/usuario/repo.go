@@ -2,15 +2,13 @@ package usuario
 
 import (
 	"context"
-	"database/sql"
-	"fmt"
 
 	_ "github.com/mattn/go-sqlite3"
 )
 
 // Interfaz para la capa de almacenamiento
 type storageInterface interface {
-	Cargar(ctx context.Context, strct any, query string) error
+	Cargar(ctx context.Context, strct any, query string) (int, error)
 	ModificarRegistro(ctx context.Context, query string, arg ...interface{}) error
 	ObtenerDetalle(ctx context.Context, strct any, query string, arg ...interface{}) error
 	ObtenerLista(ctx context.Context, strct any, query string, arg ...interface{}) error
@@ -32,10 +30,10 @@ func newRepo(db storageInterface) *repo {
 	return &repo{db: db}
 }
 
-func (r *repo) Crear(ctx context.Context, nuevoUsuario *usuario) error {
+func (r *repo) Crear(ctx context.Context, nuevoUsuario *usuario) (int, error) {
 
 	if nuevoUsuario == nil {
-		return errModelDeCargaNil
+		return 0, errModelDeCargaNil
 	}
 
 	var nuevoUsuarioDB = usuarioDB{
@@ -46,30 +44,10 @@ func (r *repo) Crear(ctx context.Context, nuevoUsuario *usuario) error {
 	query := `INSERT INTO usuario (nombre, colaborador) 
 		VALUES (:nombre, :colaborador);`
 
-	if err := r.db.Cargar(ctx, &nuevoUsuarioDB, query); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (r *repo) ObtenerIDPorNombre(ctx context.Context, nombre string) (int, error) {
-
-	if nombre == "" {
-		return 0, errParametrosNoValidos
-	}
-
-	var id int
-
-	query := "SELECT id FROM usuario WHERE nombre = ?"
-
-	err := r.db.ObtenerDetalle(ctx, &id, query, nombre)
+	id, err := r.db.Cargar(ctx, &nuevoUsuarioDB, query)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return 0, errUsuarioNoEncontrado
-		}
-		return 0, fmt.Errorf("Error inesperado, detalle: %w", err)
+		return 0, err
 	}
-
 	return id, nil
 }
 
