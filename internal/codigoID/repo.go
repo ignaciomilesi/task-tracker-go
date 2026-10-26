@@ -110,6 +110,8 @@ func (r *repo) FiltrarPorEstado(ctx context.Context, estado string) ([]CodigoID,
 		return nil, errParametrosNoValidos
 	}
 
+	estado = strings.ToLower(estado)
+
 	var lista []codigoIDDB
 
 	query := `SELECT codigo, descripcion, estado, fecha_pedido, fecha_actualizacion

@@ -105,11 +105,11 @@ func (h *handler) Listar(c *gin.Context) {
 func (h *handler) ObtenerDetalle(c *gin.Context) {
 
 	// obtengo el campo de la query
-	query := c.Param("codigoID")
+	query := c.Param("codigo_id")
 	if strings.TrimSpace(query) == "" {
 		c.JSON(400, gin.H{
 			"error":   "Campos requeridos no válidos",
-			"detalle": "El campo 'codigoID' es requerido",
+			"detalle": "El parametro 'codigo_id' es requerido",
 		})
 		return
 	}
@@ -121,10 +121,21 @@ func (h *handler) ObtenerDetalle(c *gin.Context) {
 		})
 		return
 	}
+	detalleRespuesta := struct {
+		Codigo             string     `json:"codigo"`
+		Descripcion        *string    `json:"descripcion"`
+		Estado             string     `json:"estado"`
+		FechaPedido        time.Time  `json:"fecha_pedido"`
+		FechaActualizacion *time.Time `json:"fecha_actualizacion"`
+	}{
+		Codigo:             detalle.codigo,
+		Descripcion:        detalle.descripcion,
+		Estado:             detalle.estado,
+		FechaPedido:        detalle.fechaPedido,
+		FechaActualizacion: detalle.fechaActualizacion,
+	}
 
-	c.JSON(200, gin.H{
-		"detalle": detalle,
-	})
+	c.JSON(200, detalleRespuesta)
 }
 
 func (h *handler) FiltrarPorEstado(c *gin.Context) {

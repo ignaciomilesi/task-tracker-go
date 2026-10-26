@@ -11,7 +11,8 @@ import (
 )
 
 type gestorDbSQLite struct {
-	db *sqlx.DB
+	db     *sqlx.DB
+	dbTest bool
 }
 
 func NewGestorDb(ctx context.Context, dataBasePath string) (*gestorDbSQLite, error) {
@@ -43,7 +44,7 @@ func (g *gestorDbSQLite) Cargar(ctx context.Context, strct any, query string) (i
 				return -1, ErrRegistroYaExistente
 			}
 		}
-		return -1, fmt.Errorf("error inesperado: %v", err)
+		return -1, fmt.Errorf("error inesperado: %w", err)
 	}
 
 	id, err := result.LastInsertId()
@@ -104,6 +105,27 @@ func (g *gestorDbSQLite) ModificarRegistro(ctx context.Context, query string, ar
 	}
 	if rows == 0 {
 		return ErrNingunRegistroEncontrado
+	}
+
+	return nil
+}
+
+// método para establecer si la base de datos es de prueba o no
+func (g *gestorDbSQLite) SetDbTest(dbTest bool) {
+	g.dbTest = dbTest
+}
+
+// Limpia la tabla especificada en la db. Solo se permite si la base de datos es de prueba
+func (g *gestorDbSQLite) LimpiarTabla(ctx context.Context, tabla string) error {
+
+	if !g.dbTest {
+		return fmt.Errorf("no se puede limpiar la tabla %s: la base de datos no es de prueba", tabla)
+	}
+	query := fmt.Sprintf("DELETE FROM `%s`", tabla)
+
+	_, err := g.db.ExecContext(ctx, query)
+	if err != nil {
+		return fmt.Errorf("error al limpiar la tabla %s: %w", tabla, err)
 	}
 
 	return nil

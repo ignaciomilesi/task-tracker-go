@@ -216,8 +216,8 @@ func (h *HandlerPendiente) Buscar(c *gin.Context) {
 	}
 
 	// obtengo el campo completada de la query
-	query = c.Query("completadas")
-	completadas, err := strconv.ParseBool(query)
+	completadasParam := c.Query("completadas")
+	completadas, err := strconv.ParseBool(completadasParam)
 	if err != nil {
 		completadas = false // valor por defecto si viene mal
 	}

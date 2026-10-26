@@ -37,7 +37,7 @@ func (r *Repo) CargarAdjunto(ctx context.Context, nuevoAdjunto *model.Adjunto) (
 	}
 
 	var nuevaSolicitudAdjunto adjuntoDB
-	nuevaSolicitudAdjunto.generarDesdeDomain(*nuevoAdjunto)
+	nuevaSolicitudAdjunto = nuevaSolicitudAdjunto.generarDesdeDomain(*nuevoAdjunto)
 
 	query := `INSERT INTO adjunto (pendiente_id, descripcion, archivo_path)
 		 VALUES (:pendiente_id, :descripcion, :archivo_path)`

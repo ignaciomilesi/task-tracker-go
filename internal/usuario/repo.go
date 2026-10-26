@@ -58,7 +58,7 @@ func (r *repo) Buscar(ctx context.Context, parametro string) ([]usuario, error) 
 
 	var lista []usuarioDB
 
-	query := `SELECT id, nombre FROM usuario WHERE nombre LIKE ?`
+	query := `SELECT id, nombre, colaborador FROM usuario WHERE nombre LIKE ?`
 
 	err := r.db.ObtenerLista(ctx, &lista, query, "%"+parametro+"%")
 	if err != nil {
@@ -82,7 +82,7 @@ func (r *repo) Listar(ctx context.Context, limit, offset int) ([]usuario, error)
 
 	var lista []usuarioDB
 
-	query := `SELECT id, nombre FROM usuario ORDER BY id
+	query := `SELECT id, nombre, colaborador FROM usuario ORDER BY id
 		LIMIT ? OFFSET ?`
 
 	err := r.db.ObtenerLista(ctx, &lista, query, limit, offset)

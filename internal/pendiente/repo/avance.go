@@ -41,7 +41,7 @@ func (r *Repo) CargarAvance(ctx context.Context, nuevoavance *model.Avance) (int
 	}
 
 	var nuevaSolicitudAvance avanceDB
-	nuevaSolicitudAvance.generarDesdeDomain(*nuevoavance)
+	nuevaSolicitudAvance = nuevaSolicitudAvance.generarDesdeDomain(*nuevoavance)
 
 	query := `INSERT INTO avance (pendiente_id, descripcion, fecha, mail_path)
 		 VALUES (:pendiente_id, :descripcion, :fecha, :mail_path)`

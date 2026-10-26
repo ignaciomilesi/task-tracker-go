@@ -91,6 +91,9 @@ func (s *ServicePendiente) Actualizar(ctx context.Context, solicitud *dto.Actual
 		return fmt.Errorf("service: %w", model.ErrModelDeCargaNil)
 	}
 
+	if solicitud.ID <= 0 {
+		return fmt.Errorf("service: %w, parametro: id", model.ErrParametrosNoValidos)
+	}
 	if strings.TrimSpace(solicitud.Titulo) == "" {
 		return fmt.Errorf("service: %w, parametro: titulo", model.ErrParametrosNoValidos)
 	}
@@ -139,7 +142,7 @@ func (s *ServicePendiente) BuscarPorTituloDescripcion(ctx context.Context, texto
 }
 
 func (s *ServicePendiente) Listar(ctx context.Context, asignadoID *int, finalizado bool, limit, offset int) ([]dto.PendienteDetalleNombre, error) {
-	if limit <= 0 || offset < 0 {
+	if (asignadoID != nil && *asignadoID <= 0) || limit <= 0 || offset < 0 {
 		return nil, fmt.Errorf("service: %w, parámetros de lista no valido", model.ErrParametrosNoValidos)
 	}
 	return s.repoPend.Listar(ctx, finalizado, asignadoID, limit, offset)

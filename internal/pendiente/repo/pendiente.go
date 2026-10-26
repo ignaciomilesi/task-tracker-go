@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"task-tracker-go/infra/storage"
 	"task-tracker-go/internal/pendiente/dto"
 	"task-tracker-go/internal/pendiente/model"
 
@@ -80,7 +81,7 @@ func (r *Repo) Crear(ctx context.Context, nuevoPendiente *model.Pendiente) (int,
 	}
 
 	var nuevaSolicitudPendiente pendienteDB
-	nuevaSolicitudPendiente.generarDesdeDomain(*nuevoPendiente)
+	nuevaSolicitudPendiente = nuevaSolicitudPendiente.generarDesdeDomain(*nuevoPendiente)
 
 	query := `INSERT INTO pendientes (
 			titulo, descripcion, solicitante_id, fecha_pedido
@@ -124,9 +125,9 @@ func (r *Repo) ObtenerDetalle(ctx context.Context, id int) (*dto.PendienteDetall
 				p.fecha_cierre,
 				p.finalizado
 			FROM pendientes p
-			LEFT JOIN usuarios us 
+			LEFT JOIN usuario us 
 				ON p.solicitante_id = us.id
-			LEFT JOIN usuarios ua 
+			LEFT JOIN usuario ua 
 				ON p.asignado_id = ua.id
 			WHERE p.id = ?`
 
@@ -155,21 +156,32 @@ func (r *Repo) Actualizar(ctx context.Context, pendiente *model.Pendiente) error
 	}
 
 	var solicitud pendienteDB
-	solicitud.generarDesdeDomain(*pendiente)
+	solicitud = solicitud.generarDesdeDomain(*pendiente)
 
 	query := `UPDATE pendientes
-		 SET titulo = :titulo, 
-		 descripcion = :descripcion, 
-		 solicitante_id = :solicitante_id, 
-		 fecha_pedido = :fecha_pedido,
-		 asignado_id = :asignado_id,
-		 fecha_asignado = :fecha_asignado,
-		 finalizado = :finalizado,
-		 cierre = :cierre,
-		 fecha_cierre = :fecha_cierre
-		 WHERE id = :id`
+		 SET titulo = ?, 
+		 descripcion = ?, 
+		 solicitante_id = ?, 
+		 fecha_pedido = ?,
+		 asignado_id = ?,
+		 fecha_asignado = ?,
+		 finalizado = ?,
+		 cierre = ?,
+		 fecha_cierre = ?
+		 WHERE id = ?`
 
-	err := r.db.ModificarRegistro(ctx, query, solicitud)
+	err := r.db.ModificarRegistro(ctx, query,
+		solicitud.Titulo,
+		solicitud.Descripcion,
+		solicitud.SolicitanteID,
+		solicitud.FechaPedido,
+		solicitud.AsignadoID,
+		solicitud.FechaAsignado,
+		solicitud.Finalizado,
+		solicitud.Cierre,
+		solicitud.FechaCierre,
+		solicitud.ID,
+	)
 
 	return err
 }
@@ -194,9 +206,9 @@ func (r *Repo) BuscarPorTituloDescripcion(ctx context.Context, texto string, fin
 				p.fecha_cierre,
 				p.finalizado
 			FROM pendientes p
-			LEFT JOIN usuarios us 
+			LEFT JOIN usuario us 
 				ON p.solicitante_id = us.id
-			LEFT JOIN usuarios ua 
+			LEFT JOIN usuario ua 
 				ON p.asignado_id = ua.id
 			WHERE 
 				(p.titulo LIKE ? OR p.descripcion LIKE ?)
@@ -245,9 +257,9 @@ func (r *Repo) Listar(ctx context.Context, finalizado bool, asignadoID *int, lim
 			p.fecha_cierre,
 			p.finalizado
 		FROM pendientes p
-		LEFT JOIN usuarios us 
+		LEFT JOIN usuario us 
 			ON p.solicitante_id = us.id
-		LEFT JOIN usuarios ua 
+		LEFT JOIN usuario ua 
 			ON p.asignado_id = ua.id
 		WHERE p.finalizado = ?
 	`
@@ -311,6 +323,9 @@ func (r *Repo) VincularDocumento(ctx context.Context, pendienteID int, documento
 	_, err := r.db.Cargar(ctx, &strct, query)
 
 	if err != nil {
+		if errors.Is(err, storage.ErrRegistroYaExistente) {
+			return model.ErrRelacionDuplicada
+		}
 		var sqliteErr sqlite3.Error
 		if errors.As(err, &sqliteErr) {
 
@@ -345,6 +360,9 @@ func (r *Repo) VincularCodigoSAP(ctx context.Context, pendienteID int, codigoSAP
 	_, err := r.db.Cargar(ctx, &strct, query)
 
 	if err != nil {
+		if errors.Is(err, storage.ErrRegistroYaExistente) {
+			return model.ErrRelacionDuplicada
+		}
 		var sqliteErr sqlite3.Error
 		if errors.As(err, &sqliteErr) {
 
@@ -379,6 +397,9 @@ func (r *Repo) VincularCodigoID(ctx context.Context, pendienteID int, codigoID s
 	_, err := r.db.Cargar(ctx, &strct, query)
 
 	if err != nil {
+		if errors.Is(err, storage.ErrRegistroYaExistente) {
+			return model.ErrRelacionDuplicada
+		}
 		var sqliteErr sqlite3.Error
 		if errors.As(err, &sqliteErr) {
 

@@ -3,6 +3,7 @@ package codigoID
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -42,7 +43,7 @@ func NewCodigoID(
 	nuevoCodigo := CodigoID{
 		codigo:             codigo,
 		descripcion:        descripcion,
-		estado:             estado,
+		estado:             strings.ToLower(estado),
 		fechaPedido:        fechaPedido,
 		fechaActualizacion: fechaActualizacion,
 	}

@@ -44,7 +44,7 @@ func (s *service) Cargar(ctx context.Context, nuevaSolicitudCodigo *nuevoCodigoI
 	)
 
 	if err != nil {
-		return fmt.Errorf("service: %w", errModelDeCargaNil)
+		return fmt.Errorf("service: %w", err)
 	}
 
 	return s.repo.Cargar(ctx, nuevoCodigo)
@@ -76,6 +76,9 @@ func (s *service) FiltrarPorEstado(ctx context.Context, estado string) ([]Codigo
 	if strings.TrimSpace(estado) == "" {
 		return nil, fmt.Errorf("service: %w, estado vacío", errParametrosNoValidos)
 	}
+
+	estado = strings.TrimSpace(estado)
+	estado = strings.ToLower(estado)
 	return s.repo.FiltrarPorEstado(ctx, estado)
 }
 
