@@ -4,13 +4,19 @@ PRAGMA foreign_keys = ON;
 -- Tablas base
 -- =========================
 
+CREATE TABLE IF NOT EXISTS sector (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE IF NOT EXISTS usuario (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    colaborador INTEGER NOT NULL DEFAULT 0
+    nombre TEXT NOT NULL UNIQUE,
+    sector_id INTEGER NOT NULL,
+    
+    FOREIGN KEY (sector_id) REFERENCES sector(id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_usuario_nombre 
-ON usuario(nombre);
+
 
 CREATE TABLE IF NOT EXISTS codigo_SAP (
     codigo TEXT PRIMARY KEY,

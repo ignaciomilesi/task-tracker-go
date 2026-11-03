@@ -3,15 +3,12 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 
 	"task-tracker-go/infra/storage"
-	"task-tracker-go/internal/codigoID"
-	"task-tracker-go/internal/codigoSAP"
-	"task-tracker-go/internal/documento"
 	"task-tracker-go/internal/help"
-	"task-tracker-go/internal/pendiente"
-	"task-tracker-go/internal/usuario"
+	"task-tracker-go/internal/modulo"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -29,7 +26,7 @@ func main() {
 		log.Fatalf("no se pudo conectar a la base de datos: la variable de entorno DATABASE_PATH no está configurada")
 	}
 
-	db, err := storage.NewGestorDb(context.Background(), databasePath)
+	db, err := storage.NewGestorDb(context.Background(), databasePath, false)
 	if err != nil {
 		log.Fatalf("no se pudo conectar a la base de datos: %v", err)
 	}
@@ -39,11 +36,19 @@ func main() {
 	api := router.Group("/api")
 	api.GET("/help", help.MostrarAyuda)
 
-	codigoID.NuevoModulo(db).RegistrarRutas(api)
-	codigoSAP.NuevoModulo(db).RegistrarRutas(api)
-	documento.NuevoModulo(db).RegistrarRutas(api)
-	pendiente.NuevoModulo(db).RegistrarRutas(api)
-	usuario.NuevoModulo(db).RegistrarRutas(api)
+	router.NoRoute(func(c *gin.Context) {
+		if c.Request.Method == http.MethodGet {
+			c.Redirect(http.StatusFound, "/api/help")
+			return
+		}
+		c.AbortWithStatus(http.StatusNotFound)
+	})
+
+	modulo.NuevoCodigoIDModulo(db).RegistrarRutas(api)
+	modulo.NuevoCodigoSAPModulo(db).RegistrarRutas(api)
+	modulo.NuevoDocumentoModulo(db).RegistrarRutas(api)
+	modulo.NuevoPendienteModulo(db).RegistrarRutas(api)
+	modulo.NuevoUsuarioModulo(db).RegistrarRutas(api)
 
 	port := os.Getenv("PORT")
 	if port == "" {
